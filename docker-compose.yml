@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.0
+    ports: ["${MYSQL_PORT}:${MYSQL_CONTAINER_PORT}"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ship-api:
+    profiles: ["ship"]
+    build:
+      context: .
+      dockerfile: deploy/ship/Dockerfile
+      target: api
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: ${MYSQL_CONTAINER_PORT}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8080
+      CORS_ORIGINS: http://${WEB_HOST}:${SHIP_WEB_PORT},http://localhost:${SHIP_WEB_PORT}
+    ports: ["${SHIP_SERVER_PORT}:8080"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  ship-web:
+    profiles: ["ship"]
+    build:
+      context: .
+      dockerfile: deploy/ship/Dockerfile
+      target: web
+      args:
+        VITE_ENTRY: delivery
+    ports: ["${SHIP_WEB_PORT}:8080"]
+    depends_on: [ship-api]

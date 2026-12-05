@@ -1,0 +1,43 @@
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  application:
+    name: yanwei-platform
+  jackson:
+    time-zone: Asia/Shanghai
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT}/${MYSQL_DATABASE}?useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:db/platform/schema.sql,classpath:db/archive/schema.sql,classpath:db/order/schema.sql,classpath:db/qc/schema.sql,classpath:db/ship/schema.sql
+      data-locations: classpath:db/platform/data.sql,classpath:db/archive/data.sql,classpath:db/archive/seed.sql,classpath:db/archive/fill.sql,classpath:db/archive/match.sql,classpath:db/order/data.sql,classpath:db/qc/data.sql,classpath:db/qc/items.sql,classpath:db/qc/std.sql,classpath:db/qc/tpl.sql,classpath:db/ship/data.sql,classpath:db/ship/reports.sql
+      continue-on-error: false
+  servlet:
+    multipart:
+      max-file-size: 32MB
+      max-request-size: 32MB
+
+server:
+  address: ${SERVER_HOST}
+  port: ${SERVER_PORT}
+  tomcat:
+    max-http-form-post-size: 32MB
+    max-swallow-size: 32MB
+
+app:
+  cors-origins: ${CORS_ORIGINS}
+  launch-secret: ${YANWEI_LAUNCH_SECRET:}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      column-format: '`%s`'
