@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => {
   const apiOrigin = `http://${env.SERVER_HOST}:${env.SERVER_PORT}`
 
   return {
+    base: mode === 'production' ? '/yanwei/' : '/',
     envDir: root,
     plugins: [vue()],
     server: {

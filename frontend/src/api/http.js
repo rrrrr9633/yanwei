@@ -2,7 +2,7 @@ import axios from 'axios'
 import { handoffToken } from '../shell/handoff'
 
 const http = axios.create({
-  baseURL: '/api',
+  baseURL: `${import.meta.env.BASE_URL}api`,
   timeout: 8000
 })
 

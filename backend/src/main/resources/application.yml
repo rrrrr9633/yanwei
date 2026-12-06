@@ -33,6 +33,7 @@ server:
 app:
   cors-origins: ${CORS_ORIGINS}
   launch-secret: ${YANWEI_LAUNCH_SECRET:}
+  require-handoff: ${YANWEI_REQUIRE_HANDOFF:false}
 
 mybatis-plus:
   configuration:

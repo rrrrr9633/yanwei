@@ -8,7 +8,7 @@ import { qcRoutes } from '../packages/qc/routes'
 import { shipRoutes } from '../packages/ship/routes'
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',

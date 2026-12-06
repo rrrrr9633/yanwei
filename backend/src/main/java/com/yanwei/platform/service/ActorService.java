@@ -33,18 +33,22 @@ public class ActorService {
     private final PfActorMapper actorMapper;
     private final PfRoleMapper roleMapper;
     private final String secret;
+    private final boolean requireHandoff;
 
     public ActorService(
             PfActorMapper actorMapper,
             PfRoleMapper roleMapper,
-            @Value("${app.launch-secret:}") String secret) {
+            @Value("${app.launch-secret:}") String secret,
+            @Value("${app.require-handoff:false}") boolean requireHandoff) {
         this.actorMapper = actorMapper;
         this.roleMapper = roleMapper;
         this.secret = secret == null ? "" : secret.trim();
+        this.requireHandoff = requireHandoff;
     }
 
     public void bindRequest(String token) {
         if (token == null || token.isBlank() || secret.isBlank()) {
+            if (requireHandoff) throw new IllegalArgumentException("请从工作台进入");
             CurrentActor.bind(CurrentActor.DEMO);
             return;
         }
