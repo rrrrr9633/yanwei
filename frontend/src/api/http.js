@@ -19,6 +19,15 @@ http.interceptors.response.use((res) => {
     return body.data
   }
   return body
+}, (err) => {
+  if (err.response?.status === 401) {
+    try { sessionStorage.removeItem('yanwei-handoff') } catch { /* 清掉无效票，下次直开走演示人 */ }
+  }
+  const body = err.response?.data
+  if (body && typeof body === 'object' && body.message) {
+    return Promise.reject(new Error(body.message))
+  }
+  return Promise.reject(err)
 })
 
 export default http

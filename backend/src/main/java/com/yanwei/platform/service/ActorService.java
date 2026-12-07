@@ -48,13 +48,22 @@ public class ActorService {
 
     public void bindRequest(String token) {
         if (token == null || token.isBlank() || secret.isBlank()) {
-            if (requireHandoff) throw new IllegalArgumentException("请从工作台进入");
-            CurrentActor.bind(CurrentActor.DEMO);
+            demoOrGate();
             return;
         }
-        Map<String, Object> payload = HandoffTickets.parse(secret, token);
-        PfActor row = adopt(payload);
-        CurrentActor.bind(snapshotOf(row));
+        try {
+            Map<String, Object> payload = HandoffTickets.parse(secret, token);
+            PfActor row = adopt(payload);
+            CurrentActor.bind(snapshotOf(row));
+        } catch (IllegalArgumentException ex) {
+            if (requireHandoff) throw ex;
+            CurrentActor.bind(CurrentActor.DEMO);
+        }
+    }
+
+    private void demoOrGate() {
+        if (requireHandoff) throw new IllegalArgumentException("请从工作台进入");
+        CurrentActor.bind(CurrentActor.DEMO);
     }
 
     public ActorView me() {
@@ -147,6 +156,7 @@ public class ActorService {
                 nz(row.getDisplayName(), "未命名"),
                 row.getGoociUid(),
                 nz(row.getJobTitle(), "员工"),
+                nz(row.getEnterId(), ""),
                 List.copyOf(roleCodes),
                 Set.copyOf(entries),
                 admin);

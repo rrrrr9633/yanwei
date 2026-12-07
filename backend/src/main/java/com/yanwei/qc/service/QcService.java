@@ -6,6 +6,7 @@ import com.yanwei.qc.domain.QcTask;
 import com.yanwei.qc.mapper.QcItemMapper;
 import com.yanwei.qc.mapper.QcTaskMapper;
 import com.yanwei.platform.identity.CurrentActor;
+import com.yanwei.platform.hub.HubNoticeClient;
 import com.yanwei.qc.support.QcTemplates;
 import com.yanwei.qc.web.dto.GenerateReq;
 import com.yanwei.qc.web.dto.ItemSaveReq;
@@ -38,11 +39,13 @@ public class QcService {
     private final QcTaskMapper taskMapper;
     private final QcItemMapper itemMapper;
     private final QcStdService stdService;
+    private final HubNoticeClient hub;
 
-    public QcService(QcTaskMapper taskMapper, QcItemMapper itemMapper, QcStdService stdService) {
+    public QcService(QcTaskMapper taskMapper, QcItemMapper itemMapper, QcStdService stdService, HubNoticeClient hub) {
         this.taskMapper = taskMapper;
         this.itemMapper = itemMapper;
         this.stdService = stdService;
+        this.hub = hub;
     }
 
     public TaskBoardView board(String kw, String cust, String type, String from, String to,
@@ -197,6 +200,7 @@ public class QcService {
         task.setStatus("待审核");
         refreshConclusion(task);
         taskMapper.updateById(task);
+        pushReview(task);
         return get(id);
     }
 
@@ -207,6 +211,7 @@ public class QcService {
         task.setStatus("已生效");
         task.setApprover(CurrentActor.name());
         taskMapper.updateById(task);
+        closeReview(task, "检验单 " + nz(task.getTaskNo()) + " 已审核生效");
         return get(id);
     }
 
@@ -217,6 +222,7 @@ public class QcService {
         task.setStatus("检验中");
         task.setApprover("待审核");
         taskMapper.updateById(task);
+        closeReview(task, "检验单 " + nz(task.getTaskNo()) + " 已退回");
         return get(id);
     }
 
@@ -226,6 +232,7 @@ public class QcService {
         if (task == null || "已生效".equals(task.getStatus()) || "已作废".equals(task.getStatus())) return get(id);
         task.setStatus("已作废");
         taskMapper.updateById(task);
+        closeReview(task, "检验单 " + nz(task.getTaskNo()) + " 已作废");
         return get(id);
     }
 
@@ -388,5 +395,26 @@ public class QcService {
 
     private String nz(String s) {
         return s == null ? "" : s;
+    }
+
+    private String reviewSource(QcTask task) {
+        return "qc:task:" + task.getId();
+    }
+
+    private void pushReview(QcTask task) {
+        String no = nz(task.getTaskNo());
+        hub.upsertTodo(
+                HubNoticeClient.APP_QC,
+                reviewSource(task),
+                "质量检验",
+                "待审核",
+                "检验单 " + no + " 待审核",
+                "/inspection/" + task.getId());
+        hub.inbox(HubNoticeClient.APP_QC, reviewSource(task) + ":submit", "检验单 " + no + " 已提交审核");
+    }
+
+    private void closeReview(QcTask task, String inboxText) {
+        hub.done(HubNoticeClient.APP_QC, reviewSource(task));
+        hub.inbox(HubNoticeClient.APP_QC, reviewSource(task) + ":done", inboxText);
     }
 }

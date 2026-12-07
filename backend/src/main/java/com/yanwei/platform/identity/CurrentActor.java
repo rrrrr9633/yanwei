@@ -14,6 +14,7 @@ public final class CurrentActor {
             String name,
             String code,
             String title,
+            String enterId,
             List<String> roles,
             Set<String> entries,
             boolean admin) {
@@ -24,6 +25,7 @@ public final class CurrentActor {
             "李技术",
             "li-tech",
             "技术员",
+            "",
             List.of("admin"),
             Set.of("draw", "order", "qc", "report", "delivery"),
             true);
@@ -60,6 +62,10 @@ public final class CurrentActor {
 
     public static String title() {
         return get().title();
+    }
+
+    public static String enterId() {
+        return get().enterId() == null ? "" : get().enterId();
     }
 
     public static List<String> roles() {
