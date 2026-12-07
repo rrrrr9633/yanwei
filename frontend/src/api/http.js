@@ -9,6 +9,11 @@ const http = axios.create({
 http.interceptors.request.use((config) => {
   const token = handoffToken()
   if (token) config.headers['X-Yanwei-Handoff'] = token
+  const method = String(config.method || 'get').toLowerCase()
+  if (method === 'put' || method === 'patch' || method === 'delete') {
+    config.headers['X-HTTP-Method-Override'] = method.toUpperCase()
+    config.method = 'post'
+  }
   return config
 })
 
