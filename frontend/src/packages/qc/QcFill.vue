@@ -56,10 +56,20 @@
           </div>
         </div>
 
-        <div class="qc-box">
+        <div class="qc-box qc-grow">
           <h4>检验项目 <span class="ar">实测值支持生成 / 锁定 / 重算 · 按区间居中、不贴边</span></h4>
-          <div class="qc-tbl" style="border:none">
+          <div class="qc-tbl qc-items" style="border:none">
             <table>
+              <colgroup>
+                <col class="c-name">
+                <col class="c-std">
+                <col class="c-unit">
+                <col class="c-val">
+                <col class="c-val">
+                <col class="c-val">
+                <col class="c-judge">
+                <col class="c-op">
+              </colgroup>
               <thead>
                 <tr>
                   <th>检验项目</th>
@@ -125,6 +135,7 @@
               <div class="co">沈阳市延伟电力设备配件有限公司<br>质量检验报告</div>
               <div class="meta">报告编号：{{ task.reportNo }}　图号：{{ task.dwgNo }}　材质：{{ task.material }}</div>
               <table>
+                <tbody>
                 <tr v-for="it in items.slice(0, 4)" :key="'p' + it.id">
                   <td>{{ it.itemName }}</td>
                   <td>{{ it.v1 || '—' }} {{ it.unit }}</td>
@@ -133,6 +144,7 @@
                   <td>结论</td>
                   <td>{{ task.conclusion }}</td>
                 </tr>
+                </tbody>
               </table>
               <div class="stamp">{{ (task.conclusion || '').indexOf('超差') >= 0 ? '检验章' : '合格' }}</div>
             </div>
